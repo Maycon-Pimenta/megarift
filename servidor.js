@@ -1,31 +1,13 @@
-// Mostra se o servidor do jogo está online, tentando abrir uma conexão com ele.
+// Mostra se o servidor de salas está online e quantas pessoas estão jogando.
 // O endereço fica em data-endereco, no elemento #servidor do index.html.
 (() => {
   const aviso = document.getElementById('servidor');
   if (!aviso) return;
   const contador = document.getElementById('jogadores');
-  const INTERVALO = 10000, LIMITE = 5000;
-  const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/;
-
-  // Neste PC usa o endereço do index.html. No link do túnel, /servidor no próprio link.
-  // No link fixo, o servidor.json, que o "2 - Abrir para internet" mantém atualizado.
-  async function endereco() {
-    let e = aviso.dataset.endereco;
-    if (!LOCAL.test(location.hostname) && LOCAL.test(URL.parse(e)?.hostname ?? '')) {
-      if (/\.(trycloudflare\.com|localhost)$/.test(location.hostname)) {
-        e = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/servidor`;
-      } else {
-        try {
-          e = (await (await fetch(`servidor.json?t=${Date.now()}`)).json()).endereco ?? '';
-        } catch {
-          e = '';
-        }
-      }
-    }
-    // O jogo (em jogar/) lê daqui o endereço em que deve se conectar.
-    localStorage.setItem('servidor', e);
-    return e;
-  }
+  const INTERVALO = 30000, LIMITE = 5000;
+  const endereco = aviso.dataset.endereco;
+  // O jogo (em jogar/) lê daqui o endereço do servidor de salas.
+  localStorage.setItem('servidor', endereco);
 
   // Responde null se estiver offline, ou { jogadores } se estiver online.
   function verificar(url) {
@@ -33,7 +15,6 @@
       let ws;
       try {
         ws = new WebSocket(url);
-        ws.binaryType = 'arraybuffer';
       } catch {
         return resolver(null);
       }
@@ -50,16 +31,17 @@
         prazo = setTimeout(() => fim({ jogadores: null }), 1500);
       };
       ws.onmessage = (e) => {
-        const texto = typeof e.data === 'string' ? e.data : new TextDecoder().decode(e.data);
-        const achou = texto.match(/MMO:(\d+)/);
-        if (achou) fim({ jogadores: Number(achou[1]) });
+        try {
+          const m = JSON.parse(e.data);
+          if (m.t === 'salas') fim({ jogadores: Number(m.jogadores) });
+        } catch { /* não é a lista de salas */ }
       };
       ws.onerror = ws.onclose = () => fim(null);
     });
   }
 
   async function conferir() {
-    const resposta = await verificar(await endereco());
+    const resposta = await verificar(endereco);
     const online = resposta !== null;
     if (contador) contador.textContent = online ? resposta.jogadores ?? '?' : 0;
     const estado = online ? 'online' : 'offline';

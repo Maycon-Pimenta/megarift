@@ -5,6 +5,30 @@
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 <title>MMO</title>
 <script>
+// O navegador para de desenhar abas escondidas, e isso travaria a sala quando o host troca de aba.
+// Quando o navegador demora a desenhar, este relógio à parte mantém o jogo andando.
+(() => {
+	const desenhar = window.requestAnimationFrame.bind(window);
+	const espera = new Map();
+	let proximo = 1;
+	const rodar = (id, hora) => {
+		const pedido = espera.get(id);
+		if (espera.delete(id)) pedido.f(hora);
+	};
+	window.requestAnimationFrame = (f) => {
+		const id = proximo++;
+		espera.set(id, { f, desde: performance.now() });
+		desenhar((hora) => rodar(id, hora));
+		return id;
+	};
+	window.cancelAnimationFrame = (id) => espera.delete(id);
+	const relogio = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 20)'])));
+	relogio.onmessage = () => {
+		const agora = performance.now();
+		for (const [id, pedido] of [...espera]) if (agora - pedido.desde > 60) rodar(id, agora);
+	};
+})();
+
 // Quem abre este endereço direto passa antes pelo site, que sabe onde está o servidor.
 if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !sessionStorage.getItem('veio-do-site')) location.replace('../');
 </script>
@@ -95,7 +119,7 @@ h1 {
 
 <script src="index.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27652,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35240,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 
 (() => {

@@ -1,0 +1,13 @@
+# Nunca publicar por engano
+*.env
+*.key
+*.pem
+*.txt
+*.log
+*.py
+*.bat
+*.zip
+*.tmp
+*.gd
+*.tscn
+*.import
