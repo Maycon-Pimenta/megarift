@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>MMO</title>
+<script>
+// Quem abre este endereço direto passa antes pelo site, que sabe onde está o servidor.
+if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !sessionStorage.getItem('veio-do-site')) location.replace('../');
+</script>
+<style>
+/* Cores da tela de carregamento */
+:root {
+	--fundo: #0b1d22;
+	--trilho: #1f4c53;
+	--barra: #e80000;
+	--texto: #e4efee;
+	--texto-suave: #a5bfc0;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: var(--fundo); color: var(--texto); overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+
+#carregando {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	padding: 1.5rem;
+	background: var(--fundo) url(../fundo.svg) center / cover;
+	font: 1.1rem/1.5 "Segoe UI", system-ui, sans-serif;
+	text-align: center;
+	transition: opacity .35s;
+}
+#carregando.pronto { opacity: 0; pointer-events: none; }
+
+h1 {
+	margin: 3.5rem 0 1.25rem;
+	font: 700 2.6rem/1.1 Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+}
+
+#trilho { width: min(28rem, 80vw); height: 1.5rem; background: var(--trilho); overflow: hidden; }
+#barra { width: 100%; height: 100%; background: var(--barra); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+#numero { margin: .9rem 0 0; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#detalhe { min-height: 3em; max-width: 28rem; margin: .25rem 0 0; color: var(--texto-suave); }
+
+/* Preparando: já baixou, a barra cheia pulsa para mostrar que não travou */
+.preparando #barra { animation: pulsar 1s ease-in-out infinite alternate; }
+@keyframes pulsar { to { opacity: .45; } }
+
+#erro-botoes { display: none; gap: .75rem; margin-top: 1rem; }
+.erro #erro-botoes { display: flex; }
+.erro #trilho, .erro #numero, .erro .palco { display: none; }
+#erro-botoes > * { padding: .75rem 1.3rem; border: 0; background: var(--trilho); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+#erro-botoes button { background: var(--barra); }
+:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
+
+/* Cubo em CSS puro: continua girando mesmo quando o navegador está ocupado abrindo o jogo */
+.palco { perspective: 600px; }
+.cubo { --lado: 6.5rem; position: relative; width: var(--lado); height: var(--lado); transform-style: preserve-3d; animation: girar 5s linear infinite; }
+.cubo i { position: absolute; inset: 0; background: #d4701f; transform: rotateY(var(--g)) translateZ(calc(var(--lado) / 2)); }
+.cubo i:nth-child(even) { background: #9c5014; }
+.cubo i:nth-child(5) { background: #f28026; transform: rotateX(90deg) translateZ(calc(var(--lado) / 2)); }
+@keyframes girar {
+	from { transform: rotateX(-24deg) rotateY(0deg); }
+	to { transform: rotateX(-24deg) rotateY(-360deg); }
+}
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas">Seu navegador não consegue abrir o jogo.</canvas>
+
+<div id="carregando">
+	<div class="palco" aria-hidden="true">
+		<div class="cubo"><i style="--g:0deg"></i><i style="--g:90deg"></i><i style="--g:180deg"></i><i style="--g:270deg"></i><i></i></div>
+	</div>
+	<h1 id="titulo">Carregando</h1>
+	<div id="trilho" role="progressbar" aria-label="Carregamento do jogo" aria-valuemin="0" aria-valuemax="100"><div id="barra"></div></div>
+	<p id="numero">0%</p>
+	<p id="detalhe" role="status">Baixando o jogo. A primeira vez demora mais.</p>
+	<div id="erro-botoes">
+		<button type="button" onclick="location.reload()">Tentar novamente</button>
+		<a href="../">Voltar ao site</a>
+	</div>
+</div>
+<noscript>Ative o JavaScript do navegador para jogar.</noscript>
+
+<script src="index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":27652,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+
+(() => {
+	const pegar = (id) => document.getElementById(id);
+	const tela = pegar('carregando');
+	let maior = 0;
+	let abriu = false;
+	let ultimoAvanco = Date.now();
+
+	function falhar(texto, erro) {
+		if (abriu) return;
+		if (erro) console.error(erro);
+		clearInterval(vigia);
+		tela.className = 'erro';
+		pegar('titulo').textContent = 'Não foi possível abrir o jogo';
+		pegar('detalhe').textContent = texto;
+	}
+
+	// A Godot nem sempre avisa quando o download quebra: vigia se parou de avançar.
+	const vigia = setInterval(() => {
+		if (Date.now() - ultimoAvanco < 20000 || tela.className) return;
+		falhar('O download parou. Confira sua internet e tente novamente.');
+	}, 1000);
+	addEventListener('unhandledrejection', (e) => falhar('Confira sua internet e tente novamente.', e.reason));
+
+	function progresso(atual, total) {
+		if (!(atual > 0 && total > 0)) return;
+		if (atual / total > maior) ultimoAvanco = Date.now();
+		// Nunca anda para trás, e 100% só aparece quando tudo baixou.
+		maior = Math.max(maior, Math.min(atual / total, 1));
+		const porcento = Math.floor(maior * 100);
+		pegar('barra').style.transform = `scaleX(${maior})`;
+		pegar('numero').textContent = `${porcento}%`;
+		pegar('trilho').setAttribute('aria-valuenow', porcento);
+		if (maior === 1 && !tela.className) {
+			tela.className = 'preparando';
+			pegar('titulo').textContent = 'Quase lá';
+			pegar('detalhe').textContent = 'Preparando o mundo...';
+		}
+	}
+
+	if (typeof Engine === 'undefined') {
+		falhar('Um arquivo do jogo não foi baixado. Confira sua internet e tente novamente.');
+		return;
+	}
+	const falta = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (falta.length) {
+		falhar('Seu navegador não tem os recursos que o jogo precisa. Use o Chrome, Edge ou Firefox atualizado no PC.', falta.join('\n'));
+		return;
+	}
+	new Engine(GODOT_CONFIG).startGame({ onProgress: progresso }).then(() => {
+		abriu = true;
+		clearInterval(vigia);
+		tela.className = 'preparando'; // se tinha dado erro e abriu mesmo assim, some do mesmo jeito
+		// Espera o jogo desenhar antes de sumir com a tela.
+		requestAnimationFrame(() => requestAnimationFrame(() => {
+			tela.classList.add('pronto');
+			setTimeout(() => tela.remove(), 400);
+		}));
+	}, (erro) => falhar('Confira sua internet e tente novamente.', erro));
+})();
+</script>
+</body>
+</html>
+

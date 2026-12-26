@@ -1,0 +1,189 @@
+:root {
+  /* O editor muda estas duas cores */
+  --ceu: #bfe3e6;
+  --acao: #d9480f;
+
+  --acao-forte: color-mix(in srgb, var(--acao) 82%, black);
+  --acao-clara: color-mix(in srgb, var(--acao) 55%, white);
+  --noite: #0b1d22;
+  --painel: #132b31;
+  --faixa: #1f4c53;
+  --linha: #2b4d54;
+  --texto: #e4efee;
+  --texto-suave: #a5bfc0;
+  --tinta: #12343b;
+  --corte: .9rem;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--noite) url(fundo.svg) center / cover fixed;
+  color: var(--texto);
+  font: 1rem/1.55 "Segoe UI", system-ui, sans-serif;
+}
+
+h1, h2, h3, .marca, .menu {
+  font-family: Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.15;
+}
+
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--texto); outline-offset: 3px; }
+
+.portal { max-width: 70rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+
+.topo { padding: 1.1rem 0; }
+.marca { font-size: 1.5rem; font-weight: 700; text-decoration: none; }
+.marca span { font-size: .9rem; font-weight: 400; color: var(--texto-suave); }
+
+/* ---------- Banner ---------- */
+.banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 21rem;
+  padding: 2rem 2.5rem 5rem;
+  background: var(--ceu);
+  color: var(--tinta);
+  overflow: hidden;
+}
+#cubo { position: absolute; top: 0; right: 0; width: 50%; height: calc(100% - 2.5rem); }
+.chamada { position: relative; max-width: 28rem; }
+h1 { margin: 0 0 .9rem; font-size: clamp(2.1rem, 4.4vw, 3.2rem); letter-spacing: -.015em; text-wrap: balance; }
+.chamada p { font-size: 1.1rem; }
+
+/* ---------- Menu ---------- */
+.menu {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: -3rem 1.25rem 1.75rem;
+}
+.jogar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 27rem);
+  min-height: 6rem;
+  padding: .5rem 1.5rem;
+  background: var(--acao);
+  color: #fff;
+  font-size: 3.25rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  clip-path: polygon(var(--corte) 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%, 0 var(--corte));
+}
+.jogar:hover { background: var(--acao-forte); }
+.jogar:focus-visible { outline-offset: -7px; }
+
+/* ---------- Painéis ---------- */
+main { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 1.25rem; }
+
+.painel { background: var(--painel); padding-bottom: 1.1rem; }
+.painel > * { margin-left: 1.1rem; margin-right: 1.1rem; }
+.painel h2 {
+  margin: 0 0 .9rem;
+  padding: .8rem 1.1rem;
+  background: #1b7784;
+  color: #fff;
+  font-size: 1.5rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--corte)), calc(100% - var(--corte)) 100%, 0 100%);
+}
+.noticias h2 { background: var(--acao); color: #fff; }
+
+/* Status: faixa de destaque na largura toda */
+.status {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  align-items: center;
+  gap: 1rem 2.5rem;
+  padding: 0 1.5rem 0 0;
+  background: #1b434b;
+}
+.status > * { margin: 0; }
+.status h2 { align-self: stretch; display: grid; align-items: center; margin: 0; padding: 1.4rem 2rem; font-size: 1.9rem; }
+.status .linha { gap: 1.25rem; margin: 0; font-size: 1.4rem; }
+.status .servidor, #jogadores { font-size: 2.1rem; }
+#jogadores { font-variant-numeric: tabular-nums; }
+.status .servidor::before { width: 1.3rem; height: 1.3rem; border-width: 3px; }
+.status .aviso { justify-self: end; max-width: 14rem; font-size: 1rem; color: #c3d8d8; }
+
+#proximos ol { font-size: 1.15rem; }
+#proximos li { padding-block: .35rem; }
+#proximos li::marker { color: #fff; font-weight: 700; }
+
+.linha { align-items: center; display: flex; justify-content: space-between; margin-bottom: .7rem; }
+.servidor { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; }
+.servidor::before {
+  content: "";
+  width: .7rem;
+  height: .7rem;
+  border: 2px solid var(--texto-suave);
+  border-radius: 50%;
+}
+.servidor[data-estado="online"] { color: #7fdc97; }
+.servidor[data-estado="online"]::before { background: #7fdc97; border-color: #7fdc97; }
+.servidor[data-estado="offline"] { color: #ffa796; }
+.servidor[data-estado="offline"]::before { border-color: #ffa796; }
+
+.aviso { font-size: .95rem; color: var(--texto-suave); }
+
+.painel ol { margin-bottom: 0; margin-top: 0; padding-left: 1.3rem; }
+li { padding: .2rem 0 .2rem .25rem; }
+li::marker { color: var(--texto-suave); }
+
+article { padding: 1.1rem 0; border-top: 1px solid var(--linha); }
+h2 + article { padding-top: .2rem; border-top: 0; }
+article h3 { margin: 0 0 .1rem; font-size: 1.3rem; color: var(--acao-clara); }
+article p { max-width: 65ch; }
+article { display: flex; flex-direction: column; align-items: flex-start; }
+time { order: 1; margin-bottom: .45rem; font-size: .9rem; color: var(--texto-suave); }
+article p { order: 2; }
+.autor b { color: var(--texto); font-weight: 600; }
+
+/* ---------- Aviso de servidor offline ---------- */
+.janela {
+  width: min(28rem, calc(100% - 2.5rem));
+  padding: 0;
+  border: 0;
+  background: #1b434b;
+  color: var(--texto);
+}
+.janela::backdrop { background: rgb(4 12 15 / .75); }
+.janela h2 { margin: 0; padding: 1rem 4rem 1rem 1.5rem; background: var(--acao); color: #fff; font-size: 1.6rem; }
+.janela p { min-height: 3.2em; margin: 1.4rem 1.5rem; font-size: 1.15rem; }
+.janela button { border: 0; color: #fff; font: inherit; cursor: pointer; }
+.janela .tentar { margin: 0 1.5rem 1.5rem; padding: .8rem 1.4rem; background: #1b7784; font-size: 1.1rem; font-weight: 600; }
+.janela .fechar {
+  position: absolute;
+  top: .55rem;
+  right: .6rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: transparent;
+  font-size: 2rem;
+  line-height: 1;
+}
+.janela .fechar:hover { background: rgb(0 0 0 / .25); }
+.janela .fechar:focus-visible { outline-offset: -3px; }
+.janela .tentar:hover { filter: brightness(1.15); }
+.janela button:disabled { opacity: .6; cursor: default; }
+
+@media (max-width: 800px) {
+  .banner { align-items: flex-start; min-height: 30rem; padding: 1.5rem 1.25rem; }
+  #cubo { top: auto; bottom: 1.5rem; width: 100%; height: 16rem; }
+  main, .status { grid-template-columns: 1fr; }
+  .status { padding: 0 0 1.25rem; }
+  .status > :not(h2) { margin-inline: 1.1rem; justify-self: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

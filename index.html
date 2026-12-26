@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR" style="--ceu: #a6aeff; --acao: #e80000;"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MMO</title>
+  <meta name="description" content="Um MMO 3D low poly para jogar no navegador do PC, criado do zero ao vivo.">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="portal">
+    <header class="topo">
+      <a class="marca" href="./"><b class="marca-nome">MMO</b> <span>nome provisório</span></a>
+    </header>
+
+    <section class="banner">
+      <canvas id="cubo" role="img" aria-label="Cubo laranja girando"></canvas>
+      <div class="chamada">
+        <h1>Um mundo online criado ao vivo</h1>
+        <p>MMO 3D low poly independente que abre direto no navegador do PC.</p>
+      </div>
+    </section>
+
+    <nav class="menu" aria-label="Menu do jogo">
+      <a class="jogar" href="jogar/">Jogar</a>
+    </nav>
+
+    <main>
+      <section class="painel status">
+        <h2>Status</h2>
+        <p class="linha">Servidor <span class="servidor" id="servidor" role="status" data-endereco="ws://localhost:9080/">Verificando</span></p>
+        <p class="linha">Jogadores online <b id="jogadores">0</b></p>
+        <p class="aviso">Versão de teste. Baixa até 32 MB na primeira vez.</p>
+      </section>
+
+      <section class="painel noticias" id="diario">
+        <h2>Diário</h2>
+        <article>
+          <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
+          <h3>- Modelo provisório do personagem</h3>
+          <p>Modelo provisório do personagem já está disponível (é a bola quadrada do Quico)</p>
+        </article>
+        <article>
+          <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
+          <h3>- Criação do Site</h3>
+          <p>O site foi criado ( esse que você esta usando agora)</p>
+        </article>
+        <article>
+          <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
+          <h3>- Primeiro teste no navegador</h3>
+          <p>A primeira cena 3D rodou no navegador a 75 frames por segundo. Tem chão, luz e um cubo girando.</p>
+        </article>
+      </section>
+
+      <section class="painel" id="proximos">
+      <h2>Próximos passos</h2>
+      <ol>
+          <li>Jogadores se vendo online</li>
+          <li>Chat de texto para os jogadoes</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <script src="cubo.js"></script>
+  <script src="servidor.js"></script>
+</body></html>
