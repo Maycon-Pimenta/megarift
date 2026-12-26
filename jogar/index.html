@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-<title>MMO</title>
+<title>MegaRift</title>
 <script>
 // O navegador para de desenhar abas escondidas, e isso travaria a sala quando o host troca de aba.
 // Quando o navegador demora a desenhar, este relógio à parte mantém o jogo andando.
@@ -69,13 +69,15 @@ h1 {
 }
 
 #trilho { width: min(28rem, 80vw); height: 1.5rem; background: var(--trilho); overflow: hidden; }
-#barra { width: 100%; height: 100%; background: var(--barra); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
+#barra { width: 100%; height: 100%; background: var(--barra); transform: scaleX(0); transform-origin: left; transition: transform .5s ease-out; will-change: transform; }
 #numero { margin: .9rem 0 0; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #detalhe { min-height: 3em; max-width: 28rem; margin: .25rem 0 0; color: var(--texto-suave); }
 
-/* Preparando: já baixou, a barra cheia pulsa para mostrar que não travou */
-.preparando #barra { animation: pulsar 1s ease-in-out infinite alternate; }
-@keyframes pulsar { to { opacity: .45; } }
+/* Preparando: a página fica ocupada ligando o jogo, mas esta animação continua sozinha */
+.preparando #barra { transform: scaleX(.96); transition: transform 5s cubic-bezier(.1, .55, .3, 1); }
+.preparando #numero { visibility: hidden; }
+.completo #barra { transform: scaleX(1); transition: transform .25s ease-out; }
+.completo #numero { visibility: hidden; }
 
 #erro-botoes { display: none; gap: .75rem; margin-top: 1rem; }
 .erro #erro-botoes { display: flex; }
@@ -119,7 +121,7 @@ h1 {
 
 <script src="index.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35240,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35592,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 
 (() => {
@@ -140,25 +142,65 @@ const GODOT_THREADS_ENABLED = false;
 
 	// A Godot nem sempre avisa quando o download quebra: vigia se parou de avançar.
 	const vigia = setInterval(() => {
-		if (Date.now() - ultimoAvanco < 20000 || tela.className) return;
+		if (Date.now() - ultimoAvanco < 20000 || tela.className || maior === 1) return;
 		falhar('O download parou. Confira sua internet e tente novamente.');
 	}, 1000);
 	addEventListener('unhandledrejection', (e) => falhar('Confira sua internet e tente novamente.', e.reason));
 
+	const PARTE_DOWNLOAD = 0.7; // o resto da barra é o jogo ligando
+
 	function progresso(atual, total) {
-		if (!(atual > 0 && total > 0)) return;
+		if (!(atual > 0 && total > 0) || tela.className) return;
 		if (atual / total > maior) ultimoAvanco = Date.now();
-		// Nunca anda para trás, e 100% só aparece quando tudo baixou.
-		maior = Math.max(maior, Math.min(atual / total, 1));
-		const porcento = Math.floor(maior * 100);
-		pegar('barra').style.transform = `scaleX(${maior})`;
+		maior = Math.max(maior, Math.min(atual / total, 1)); // nunca anda para trás
+		const porcento = Math.floor(maior * PARTE_DOWNLOAD * 100);
+		pegar('barra').style.transform = `scaleX(${maior * PARTE_DOWNLOAD})`;
 		pegar('numero').textContent = `${porcento}%`;
 		pegar('trilho').setAttribute('aria-valuenow', porcento);
-		if (maior === 1 && !tela.className) {
-			tela.className = 'preparando';
-			pegar('titulo').textContent = 'Quase lá';
-			pegar('detalhe').textContent = 'Preparando o mundo...';
-		}
+	}
+
+	const esperar = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
+
+	function mudar(estado) {
+		pegar('barra').style.transform = ''; // daqui em diante quem manda é o CSS
+		tela.className = estado;
+	}
+
+	// Só mostra o jogo quando ele estiver andando liso (ou depois de 3 segundos).
+	function ficarLiso() {
+		return new Promise((pronto) => {
+			const limite = performance.now() + 3000;
+			let antes = performance.now(), bons = 0;
+			const quadro = () => {
+				const agora = performance.now();
+				bons = agora - antes < 50 ? bons + 1 : 0;
+				antes = agora;
+				if (bons >= 8 || agora > limite) pronto();
+				else requestAnimationFrame(quadro);
+			};
+			requestAnimationFrame(quadro);
+		});
+	}
+
+	async function abrir() {
+		const pacote = GODOT_CONFIG.mainPack || `${GODOT_CONFIG.executable}.pck`;
+		const jogo = new Engine({ ...GODOT_CONFIG, args: ['--main-pack', pacote, ...GODOT_CONFIG.args], onProgress: progresso });
+		await Promise.all([jogo.init(GODOT_CONFIG.executable), jogo.preloadFile(pacote, pacote)]);
+		progresso(1, 1);
+		await esperar(500); // deixa a barra chegar até onde o download terminou
+		mudar('preparando');
+		pegar('titulo').textContent = 'Quase lá';
+		pegar('detalhe').textContent = 'Preparando o mundo...';
+		await esperar(150); // a animação precisa começar antes de a página ficar ocupada
+		await jogo.start();
+		abriu = true;
+		clearInterval(vigia);
+		await ficarLiso();
+		mudar('completo');
+		await esperar(250);
+		tela.classList.add('pronto');
+		await esperar(400);
+		tela.remove();
 	}
 
 	if (typeof Engine === 'undefined') {
@@ -170,16 +212,7 @@ const GODOT_THREADS_ENABLED = false;
 		falhar('Seu navegador não tem os recursos que o jogo precisa. Use o Chrome, Edge ou Firefox atualizado no PC.', falta.join('\n'));
 		return;
 	}
-	new Engine(GODOT_CONFIG).startGame({ onProgress: progresso }).then(() => {
-		abriu = true;
-		clearInterval(vigia);
-		tela.className = 'preparando'; // se tinha dado erro e abriu mesmo assim, some do mesmo jeito
-		// Espera o jogo desenhar antes de sumir com a tela.
-		requestAnimationFrame(() => requestAnimationFrame(() => {
-			tela.classList.add('pronto');
-			setTimeout(() => tela.remove(), 400);
-		}));
-	}, (erro) => falhar('Confira sua internet e tente novamente.', erro));
+	abrir().catch((erro) => falhar('Confira sua internet e tente novamente.', erro));
 })();
 </script>
 </body>
