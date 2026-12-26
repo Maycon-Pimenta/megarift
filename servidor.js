@@ -57,6 +57,8 @@
     setTimeout(atualizar, INTERVALO);
   }
   atualizar();
+  // Voltou para esta aba: confere na hora, sem esperar o próximo intervalo.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
 
   // ---------- Botão Jogar: só entra se o servidor estiver online ----------
   const jogar = document.querySelector('.jogar');
