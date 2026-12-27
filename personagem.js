@@ -1,18 +1,19 @@
-// Cubo laranja da abertura, desenhado em canvas 2D (sem bibliotecas).
+// Personagem da abertura, desenhado em canvas 2D (sem bibliotecas).
 (() => {
-  const tela = document.getElementById('cubo');
+  const tela = document.getElementById('personagem');
   const ctx = tela.getContext('2d');
 
   const COR = [242, 128, 38];
-  const VERTICES = [
-    [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-    [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
-  ];
-  const FACES = [
-    { v: [4, 5, 6, 7], n: [0, 0, 1] }, { v: [1, 0, 3, 2], n: [0, 0, -1] },
-    { v: [5, 1, 2, 6], n: [1, 0, 0] }, { v: [0, 4, 7, 3], n: [-1, 0, 0] },
-    { v: [7, 6, 2, 3], n: [0, 1, 0] },
-  ];
+  // As medidas do modelo do jogo (Player_PlaceHolder): 16 lados, altura igual à largura.
+  const LADOS = 16;
+  const VERTICES = [], FACES = [];
+  for (let k = 0; k < LADOS; k++) {
+    const a = (k / LADOS) * 2 * Math.PI, meio = a + Math.PI / LADOS;
+    VERTICES.push([Math.sin(a), -1, Math.cos(a)], [Math.sin(a), 1, Math.cos(a)]);
+    const b = 2 * k, d = 2 * ((k + 1) % LADOS);
+    FACES.push({ v: [b, d, d + 1, b + 1], n: [Math.sin(meio), 0, Math.cos(meio)] });
+  }
+  FACES.push({ v: Array.from({ length: LADOS }, (_, k) => 2 * k + 1), n: [0, 1, 0] });
   const LUZ = [-.42, .8, .43];
   const DISTANCIA = 7;
   const ci = Math.cos(.42), si = Math.sin(.42);
@@ -26,12 +27,13 @@
       const d = DISTANCIA - (y * si + z * ci);
       return [L / 2 + (x / d) * escala, A * .5 - ((y * ci - z * si) / d) * escala];
     };
-    const poligono = (pts, cor) => {
+    const poligono = (pts, cor, borda) => {
       ctx.beginPath();
       pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.closePath();
       ctx.fillStyle = cor;
       ctx.fill();
+      if (borda) { ctx.strokeStyle = cor; ctx.stroke(); } // fecha a fresta entre um lado e outro
     };
 
     ctx.clearRect(0, 0, L, A);
@@ -50,7 +52,7 @@
       if ((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) >= 0) continue;
       const n = girar(f.n);
       const claro = .58 + .52 * Math.max(0, n[0] * LUZ[0] + n[1] * LUZ[1] + n[2] * LUZ[2]);
-      poligono(pts, `rgb(${COR.map((k) => Math.min(255, k * claro) | 0)})`);
+      poligono(pts, `rgb(${COR.map((k) => Math.min(255, k * claro) | 0)})`, true);
     }
   }
 
