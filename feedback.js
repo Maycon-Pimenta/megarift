@@ -1,8 +1,8 @@
-// Coluna de feedback: mostra os textos aprovados, recebe votos e textos novos.
+// Coluna de feedback: mostra os textos, recebe votos e textos novos.
 // O endereço do servidor fica em data-endereco, no elemento #feedback do index.html.
 (() => {
   const painel = document.getElementById('feedback');
-  if (!painel || location.pathname === '/editar') return; // no editor, a coluna é de aprovação
+  if (!painel || location.pathname === '/editar') return; // no editor, a coluna serve para remover
   const endereco = painel.dataset.endereco;
   const form = painel.querySelector('form');
   const aviso = painel.querySelector('.fb-aviso');
@@ -72,6 +72,11 @@
       const caixa = criar('div', 'fb-item');
       caixa.dataset.id = item.id;
       caixa.append(criar('p', 'fb-texto', item.texto), criar('p', 'fb-nome', `por ${item.nome}`), votos(item));
+      if (item.resposta) {
+        const resposta = criar('div', 'fb-resposta');
+        resposta.append(criar('b', '', 'Resposta do MegaRift'), criar('p', 'fb-texto', item.resposta));
+        caixa.append(resposta);
+      }
       return caixa;
     }));
     if (!itens.length) lista.append(criar('p', 'fb-vazio', 'Nenhum feedback ainda. Mande o primeiro!'));
@@ -91,7 +96,7 @@
     try {
       await pedir('', { nome: form.nome.value, texto: form.texto.value });
       form.texto.value = '';
-      aviso.textContent = 'Recebido! Ele aparece aqui depois de aprovado.';
+      aviso.textContent = 'Enviado! Obrigado pela sugestão.';
     } catch (erro) {
       aviso.textContent = erro.message;
     }

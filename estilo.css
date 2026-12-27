@@ -172,6 +172,8 @@ article p { order: 2; }
 .fb-votos { display: flex; gap: .5rem; margin-top: .5rem; }
 #feedback .fb-voto { min-width: 3.6rem; padding: .3rem .7rem; background: var(--faixa); font-variant-numeric: tabular-nums; }
 #feedback .fb-voto[aria-pressed="true"] { background: var(--texto); color: var(--tinta); }
+.fb-resposta { margin-top: .7rem; padding: .6rem .8rem; background: var(--faixa); }
+.fb-resposta b { font-size: .9rem; color: var(--acao-clara); }
 #feedback .fb-mais { width: 100%; padding: .6rem; background: var(--faixa); }
 
 /* ---------- Aviso de servidor offline ---------- */
