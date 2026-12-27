@@ -46,14 +46,17 @@
       linha.querySelectorAll('button').forEach((x) => { x.disabled = true; });
       try {
         // Clicar de novo no mesmo voto tira o voto.
-        Object.assign(item, await pedir('voto', { id: item.id, valor: item.meu === valor ? 0 : valor }));
+        const novo = await pedir('voto', { id: item.id, valor: item.meu === valor ? 0 : valor });
+        // Um aviso ao vivo pode ter trocado a lista enquanto isso: procura o feedback de novo.
+        const atual = itens.find((x) => x.id === item.id);
+        if (atual) Object.assign(atual, novo);
         aviso.textContent = '';
       } catch (e) {
         aviso.textContent = e.message;
       }
-      const nova = votos(item);
-      linha.replaceWith(nova);
-      nova.children[valor === 1 ? 0 : 1].focus();
+      const livre = document.activeElement === document.body || lista.contains(document.activeElement);
+      desenhar();
+      if (livre) lista.querySelector(`[data-id="${item.id}"]`)?.querySelectorAll('.fb-voto')[valor === 1 ? 0 : 1].focus({ preventScroll: true });
     };
     return b;
   }
@@ -67,6 +70,7 @@
   function desenhar() {
     lista.replaceChildren(...itens.slice(0, quantos).map((item) => {
       const caixa = criar('div', 'fb-item');
+      caixa.dataset.id = item.id;
       caixa.append(criar('p', 'fb-texto', item.texto), criar('p', 'fb-nome', `por ${item.nome}`), votos(item));
       return caixa;
     }));
@@ -94,7 +98,42 @@
     enviar.disabled = false;
   });
 
-  pedir('').then((r) => { itens = r.lista; desenhar(); }, () => {
-    lista.replaceChildren(criar('p', 'fb-vazio', 'Não foi possível carregar os feedbacks agora.'));
-  });
+  // Redesenhar tira o foco do botão em que a pessoa estava: devolve.
+  function redesenhar() {
+    const foco = lista.contains(document.activeElement) && document.activeElement.closest('.fb-voto');
+    const id = foco && foco.closest('.fb-item').dataset.id;
+    const qual = foco && [...foco.parentElement.children].indexOf(foco);
+    desenhar();
+    if (foco) lista.querySelector(`[data-id="${id}"]`)?.querySelectorAll('.fb-voto')[qual].focus({ preventScroll: true });
+  }
+
+  // ---------- Tempo real: o servidor avisa quando algo muda ----------
+  let espera = 3000;
+  function conectar() {
+    const ws = new WebSocket(endereco.replace(/^http/, 'ws'));
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.t === 'lista') {
+        espera = 3000;
+        // Só a primeira lista traz os meus votos; nas outras, uso os que já conheço.
+        const meus = new Map(itens.map((item) => [item.id, item.meu]));
+        itens = m.completa ? m.lista : m.lista.map((item) => ({ ...item, meu: meus.get(item.id) ?? 0 }));
+        redesenhar();
+      } else if (m.t === 'voto') {
+        const item = itens.find((x) => x.id === m.id);
+        if (!item || (item.mais === m.mais && item.menos === m.menos)) return;
+        // Só troca os números: mudar a ordem agora faria alguém clicar no feedback errado.
+        item.mais = m.mais;
+        item.menos = m.menos;
+        redesenhar();
+      }
+    };
+    ws.onclose = () => {
+      if (!itens.length) lista.replaceChildren(criar('p', 'fb-vazio', 'Não foi possível carregar os feedbacks agora.'));
+      // Tenta de novo cada vez mais devagar, e não todo mundo ao mesmo tempo.
+      setTimeout(conectar, espera * (1 + Math.random()));
+      espera = Math.min(espera * 2, 120000);
+    };
+  }
+  conectar();
 })();
