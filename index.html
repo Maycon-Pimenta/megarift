@@ -4,105 +4,109 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MegaRift</title>
   <meta name="description" content="MegaRift, um jogo 3D low poly para jogar no navegador do PC, criado do zero ao vivo.">
-  <link rel="stylesheet" href="estilo.css?v=2cb0523826">
+  <link rel="stylesheet" href="estilo.css?v=d9bab067f4">
 </head>
 <body>
   <div class="portal">
     <header class="topo">
       <a class="marca" href="./"><b class="marca-nome">MegaRift</b></a>
+      <div class="idiomas" role="group" aria-label="Idioma / Language">
+        <button type="button" value="pt" lang="pt-BR" title="Português">PT</button>
+        <button type="button" value="en" lang="en" title="English">EN</button>
+      </div>
     </header>
 
     <section class="banner">
-      <canvas id="personagem" role="img" aria-label="Personagem do jogo girando"></canvas>
+      <canvas id="personagem" role="img" aria-label="Personagem do jogo girando" data-en-rotulo="Spinning game character"></canvas>
       <div class="chamada">
-        <h1>Um mundo online criado ao vivo</h1>
-        <p>MegaRift é um Futuro MMO 3D low poly independente para PC.</p>
+        <h1 data-en="An online world built live">Um mundo online criado ao vivo</h1>
+        <p data-en="MegaRift is a future indie low-poly 3D MMO for PC.">MegaRift é um Futuro MMO 3D low poly independente para PC.</p>
       </div>
     </section>
 
-    <nav class="menu" aria-label="Menu do jogo">
-      <a class="jogar" href="jogar/?v=cab9d0a105">Jogar</a>
+    <nav class="menu" aria-label="Menu do jogo" data-en-rotulo="Game menu">
+      <a class="jogar" href="jogar/?v=0e90b506a7" data-en="Play">Jogar</a>
     </nav>
 
     <main>
       <section class="painel status">
         <h2>Status</h2>
-        <p class="linha">Servidor <span class="servidor" id="servidor" role="status" data-endereco="wss://mmo-salas.ervidor-de-salas.workers.dev/">Verificando</span></p>
-        <p class="linha">Jogadores online <b id="jogadores">0</b></p>
-        <p class="aviso">Versão de teste. Baixa até 32 MB na primeira vez.</p>
+        <p class="linha"><span data-en="Server">Servidor</span> <span class="servidor" id="servidor" role="status" data-endereco="wss://mmo-salas.ervidor-de-salas.workers.dev/" data-en="Checking">Verificando</span></p>
+        <p class="linha"><span data-en="Players online">Jogadores online</span> <b id="jogadores">0</b></p>
+        <p class="aviso" data-en="Test version. Downloads up to 32 MB the first time.">Versão de teste. Baixa até 32 MB na primeira vez.</p>
       </section>
 
       <section class="painel noticias" id="diario">
-        <h2>Diário</h2>
+        <h2 data-en="Dev log">Diário</h2>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- Novo personagem</h3>
-          <p>Modelo do personagem alterado pra a escala correta</p>
+          <h3 data-en="- New character">- Novo personagem</h3>
+          <p data-en="Character model changed to the correct scale">Modelo do personagem alterado pra a escala correta</p>
         </article>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- Camera Isometrica</h3>
-          <p>Adicionada a Camera isometrica</p>
+          <h3 data-en="- Isometric camera">- Camera Isometrica</h3>
+          <p data-en="Added the isometric camera">Adicionada a Camera isometrica</p>
         </article>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- Correção da travada</h3>
-          <p>O jogo congelava por um instante quando um personagem aparecia. Agora ele prepara tudo durante o carregamento e a entrada na sala ficou lisa.</p>
+          <h3 data-en="- Freeze fixed">- Correção da travada</h3>
+          <p data-en="The game used to freeze for a moment when a character appeared. Now it prepares everything while loading, and joining a room is smooth.">O jogo congelava por um instante quando um personagem aparecia. Agora ele prepara tudo durante o carregamento e a entrada na sala ficou lisa.</p>
         </article>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- Coluna de feedback</h3>
-          <p>Agora você pode mandar sua sugestão para melhorar o jogo e votar nas ideias dos outros. Tudo aparece na hora, e eu posso responder por lá.</p>
+          <h3 data-en="- Feedback column">- Coluna de feedback</h3>
+          <p data-en="You can now send suggestions to improve the game and vote on other people&#x27;s ideas. Everything shows up instantly, and I can reply there.">Agora você pode mandar sua sugestão para melhorar o jogo e votar nas ideias dos outros. Tudo aparece na hora, e eu posso responder por lá.</p>
         </article>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- Chat e colisão entre jogadores</h3>
-          <p>Agora dá para conversar com quem está na sua sala: aperte Enter para escrever. E os cubos não se atravessam mais, eles batem.</p>
+          <h3 data-en="- Chat and player collision">- Chat e colisão entre jogadores</h3>
+          <p data-en="You can now chat with everyone in your room: press Enter to type. And cubes no longer pass through each other, they collide.">Agora dá para conversar com quem está na sua sala: aperte Enter para escrever. E os cubos não se atravessam mais, eles batem.</p>
         </article>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- Jogo online em salas</h3>
-          <p>Crie uma sala ou entre na de alguém, com até 8 jogadores. Cada um vira um cubo de cor aleatória.</p>
+          <h3 data-en="- Online play in rooms">- Jogo online em salas</h3>
+          <p data-en="Create a room or join someone else&#x27;s, with up to 8 players. Everyone becomes a cube with a random color.">Crie uma sala ou entre na de alguém, com até 8 jogadores. Cada um vira um cubo de cor aleatória.</p>
         </article>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- O jogo agora se chama MegaRift</h3>
-          <p>O projeto ganhou nome e link novo.</p>
+          <h3 data-en="- The game is now called MegaRift">- O jogo agora se chama MegaRift</h3>
+          <p data-en="The project got a name and a new link.">O projeto ganhou nome e link novo.</p>
         </article>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- Modelo provisório do personagem</h3>
-          <p>Modelo provisório do personagem já está disponível (é a bola quadrada do Quico)</p>
+          <h3 data-en="- Placeholder character model">- Modelo provisório do personagem</h3>
+          <p data-en="The placeholder character model is now available (it&#x27;s Quico&#x27;s square ball)">Modelo provisório do personagem já está disponível (é a bola quadrada do Quico)</p>
         </article>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- Criação do Site</h3>
-          <p>O site foi criado ( esse que você esta usando agora)</p>
+          <h3 data-en="- Website created">- Criação do Site</h3>
+          <p data-en="The website was created (the one you are using right now)">O site foi criado ( esse que você esta usando agora)</p>
         </article>
         <article>
           <time datetime="2026-12-26">26 de dezembro de 2026 <span class="autor">por <b>Maycon</b></span></time>
-          <h3>- Primeiro teste no navegador</h3>
-          <p>A primeira cena 3D rodou no navegador a 75 frames por segundo. Tem chão, luz e um cubo girando.</p>
+          <h3 data-en="- First browser test">- Primeiro teste no navegador</h3>
+          <p data-en="The first 3D scene ran in the browser at 75 frames per second. It has a floor, light and a spinning cube.">A primeira cena 3D rodou no navegador a 75 frames por segundo. Tem chão, luz e um cubo girando.</p>
         </article>
       </section>
 
       <section class="painel" id="proximos">
-      <h2>Próximos passos</h2>
+      <h2 data-en="Next steps">Próximos passos</h2>
       <ol>
-          <li>Trocar os cubos por personagens lowpoly</li>
-          <li>Criar o primeiro cenário do mundo</li>
-          <li>Expulsar jogadores e filtrar palavrões no chat</li>
-          <li>Contas para salvar o progresso</li>
+          <li data-en="Replace the cubes with low-poly characters">Trocar os cubos por personagens lowpoly</li>
+          <li data-en="Create the first area of the world">Criar o primeiro cenário do mundo</li>
+          <li data-en="Kick players and filter bad language in chat">Expulsar jogadores e filtrar palavrões no chat</li>
+          <li data-en="Accounts to save progress">Contas para salvar o progresso</li>
         </ol>
       </section>
 
       <section class="painel" id="feedback" data-endereco="https://megarift-feedback.ervidor-de-salas.workers.dev/">
-        <h2>Feedback</h2>
+        <h2 data-en="Feedback">Feedback</h2>
         <form>
-          <textarea name="texto" rows="3" minlength="5" maxlength="300" required="" aria-label="Seu feedback" placeholder="Digite aqui sua sugestão para melhorar o jogo"></textarea>
+          <textarea name="texto" rows="3" minlength="5" maxlength="300" required="" aria-label="Seu feedback" data-en-rotulo="Your feedback" data-en-placeholder="Type your suggestion to improve the game" placeholder="Digite aqui sua sugestão para melhorar o jogo"></textarea>
           <div class="fb-enviar">
-            <input name="nome" maxlength="20" aria-label="Seu nome (opcional)" placeholder="Seu nome (opcional)">
-            <button type="submit">Enviar</button>
+            <input name="nome" maxlength="20" aria-label="Seu nome (opcional)" data-en-rotulo="Your name (optional)" placeholder="Seu nome (opcional)">
+            <button type="submit" data-en="Send">Enviar</button>
           </div>
         </form>
         <p class="fb-aviso" role="status"></p>
@@ -111,7 +115,8 @@
     </main>
   </div>
 
+  <script src="idioma.js?v=7e7f542e0e"></script>
   <script src="personagem.js?v=8e4f08505c"></script>
-  <script src="servidor.js?v=e30058e1da"></script>
-  <script src="feedback.js?v=0f03d5e4ac"></script>
+  <script src="servidor.js?v=7262752ac0"></script>
+  <script src="feedback.js?v=f26df44df1"></script>
 </body></html>

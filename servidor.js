@@ -66,10 +66,10 @@
   janela.className = 'janela';
   janela.setAttribute('aria-labelledby', 'janela-titulo');
   janela.innerHTML = `
-    <h2 id="janela-titulo">Servidor offline</h2>
-    <button type="button" class="fechar" aria-label="Fechar">&times;</button>
+    <h2 id="janela-titulo">${T('Servidor offline', 'Server offline')}</h2>
+    <button type="button" class="fechar" aria-label="${T('Fechar', 'Close')}">&times;</button>
     <p role="status"></p>
-    <button type="button" class="tentar" autofocus>Tentar novamente</button>`;
+    <button type="button" class="tentar" autofocus>${T('Tentar novamente', 'Try again')}</button>`;
   document.body.append(janela);
   const texto = janela.querySelector('p');
   const tentar = janela.querySelector('.tentar');
@@ -81,7 +81,7 @@
   }
 
   function avisar() {
-    texto.textContent = 'Atualmente o servidor não está online. Tente novamente mais tarde.';
+    texto.textContent = T('Atualmente o servidor não está online. Tente novamente mais tarde.', 'The server is not online right now. Please try again later.');
     if (!janela.open) janela.showModal();
   }
 
@@ -98,11 +98,11 @@
 
   tentar.onclick = async () => {
     tentar.disabled = true;
-    texto.textContent = 'Verificando o servidor...';
+    texto.textContent = T('Verificando o servidor...', 'Checking the server...');
     const online = await conferir();
     tentar.disabled = false;
     if (!janela.open) return;
     if (online) entrar();
-    else texto.textContent = 'O servidor continua offline. Tente novamente mais tarde.';
+    else texto.textContent = T('O servidor continua offline. Tente novamente mais tarde.', 'The server is still offline. Please try again later.');
   };
 })();

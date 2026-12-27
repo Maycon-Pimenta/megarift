@@ -8,6 +8,14 @@
   const aviso = painel.querySelector('.fb-aviso');
   const lista = painel.querySelector('.fb-lista');
   const MOSTRAR = 5;
+  // O servidor responde em português; aqui estão os mesmos recados em inglês.
+  const ERROS_EM_INGLES = {
+    'Calma! Espere um minuto e tente de novo.': 'Slow down! Wait a minute and try again.',
+    'Escreva um pouco mais.': 'Please write a little more.',
+    'Você já enviou 3 hoje. Volte amanhã!': 'You already sent 3 today. Come back tomorrow!',
+    'O mural está cheio. Tente outro dia.': 'The board is full. Try another day.',
+    'Esse feedback não existe mais.': 'This feedback no longer exists.',
+  };
   let quantos = MOSTRAR;
   let itens = [];
 
@@ -27,10 +35,13 @@
         ...(dados && { method: 'POST', body: JSON.stringify(dados) }),
       });
     } catch {
-      throw new Error('Não consegui falar com o servidor. Tente de novo.');
+      throw new Error(T('Não consegui falar com o servidor. Tente de novo.', 'Could not reach the server. Please try again.'));
     }
     const resposta = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(resposta.erro ?? 'Não deu certo. Tente mais tarde.');
+    if (!r.ok) {
+      const semResposta = 'It did not work. Please try again later.';
+      throw new Error(T(resposta.erro ?? 'Não deu certo. Tente mais tarde.', ERROS_EM_INGLES[resposta.erro] ?? semResposta));
+    }
     return resposta;
   }
 
@@ -63,7 +74,7 @@
 
   function votos(item) {
     const linha = criar('div', 'fb-votos');
-    linha.append(botaoVoto(item, 1, '▲', 'Gostei'), botaoVoto(item, -1, '▼', 'Não gostei'));
+    linha.append(botaoVoto(item, 1, '▲', T('Gostei', 'Like')), botaoVoto(item, -1, '▼', T('Não gostei', 'Dislike')));
     return linha;
   }
 
@@ -71,17 +82,17 @@
     lista.replaceChildren(...itens.slice(0, quantos).map((item) => {
       const caixa = criar('div', 'fb-item');
       caixa.dataset.id = item.id;
-      caixa.append(criar('p', 'fb-texto', item.texto), criar('p', 'fb-nome', `por ${item.nome}`), votos(item));
+      caixa.append(criar('p', 'fb-texto', item.texto), criar('p', 'fb-nome', `${T('por', 'by')} ${item.nome === 'Anônimo' ? T('Anônimo', 'Anonymous') : item.nome}`), votos(item));
       if (item.resposta) {
         const resposta = criar('div', 'fb-resposta');
-        resposta.append(criar('b', '', 'Resposta do MegaRift'), criar('p', 'fb-texto', item.resposta));
+        resposta.append(criar('b', '', T('Resposta do MegaRift', 'Reply from MegaRift')), criar('p', 'fb-texto', item.resposta));
         caixa.append(resposta);
       }
       return caixa;
     }));
-    if (!itens.length) lista.append(criar('p', 'fb-vazio', 'Nenhum feedback ainda. Mande o primeiro!'));
+    if (!itens.length) lista.append(criar('p', 'fb-vazio', T('Nenhum feedback ainda. Mande o primeiro!', 'No feedback yet. Send the first one!')));
     if (itens.length > quantos) {
-      const mais = criar('button', 'fb-mais', 'Mostrar mais');
+      const mais = criar('button', 'fb-mais', T('Mostrar mais', 'Show more'));
       mais.type = 'button';
       mais.onclick = () => { quantos += 10; desenhar(); };
       lista.append(mais);
@@ -92,11 +103,11 @@
     e.preventDefault();
     const enviar = form.querySelector('button');
     enviar.disabled = true;
-    aviso.textContent = 'Enviando...';
+    aviso.textContent = T('Enviando...', 'Sending...');
     try {
       await pedir('', { nome: form.nome.value, texto: form.texto.value });
       form.texto.value = '';
-      aviso.textContent = 'Enviado! Obrigado pela sugestão.';
+      aviso.textContent = T('Enviado! Obrigado pela sugestão.', 'Sent! Thanks for your suggestion.');
     } catch (erro) {
       aviso.textContent = erro.message;
     }
@@ -134,7 +145,7 @@
       }
     };
     ws.onclose = () => {
-      if (!itens.length) lista.replaceChildren(criar('p', 'fb-vazio', 'Não foi possível carregar os feedbacks agora.'));
+      if (!itens.length) lista.replaceChildren(criar('p', 'fb-vazio', T('Não foi possível carregar os feedbacks agora.', 'Could not load the feedback right now.')));
       // Tenta de novo cada vez mais devagar, e não todo mundo ao mesmo tempo.
       setTimeout(conectar, espera * (1 + Math.random()));
       espera = Math.min(espera * 2, 120000);

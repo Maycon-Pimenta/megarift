@@ -102,28 +102,38 @@ h1 {
 
 </head>
 <body>
-<canvas id="canvas">Seu navegador não consegue abrir o jogo.</canvas>
+<canvas id="canvas" data-en="Your browser cannot open the game.">Seu navegador não consegue abrir o jogo.</canvas>
 
 <div id="carregando">
 	<div class="palco" aria-hidden="true">
 		<div class="cubo"><i style="--g:0deg"></i><i style="--g:90deg"></i><i style="--g:180deg"></i><i style="--g:270deg"></i><i></i></div>
 	</div>
-	<h1 id="titulo">Carregando</h1>
+	<h1 id="titulo" data-en="Loading">Carregando</h1>
 	<div id="trilho" role="progressbar" aria-label="Carregamento do jogo" aria-valuemin="0" aria-valuemax="100"><div id="barra"></div></div>
 	<p id="numero">0%</p>
-	<p id="detalhe" role="status">Baixando o jogo. A primeira vez demora mais.</p>
+	<p id="detalhe" role="status" data-en="Downloading the game. The first time takes longer.">Baixando o jogo. A primeira vez demora mais.</p>
 	<div id="erro-botoes">
-		<button type="button" onclick="sessionStorage.setItem('baixar-de-novo', '1'); location.reload()">Tentar novamente</button>
-		<a href="../">Voltar ao site</a>
+		<button type="button" onclick="sessionStorage.setItem('baixar-de-novo', '1'); location.reload()" data-en="Try again">Tentar novamente</button>
+		<a href="../" data-en="Back to website">Voltar ao site</a>
 	</div>
 </div>
-<noscript>Ative o JavaScript do navegador para jogar.</noscript>
+<noscript>Ative o JavaScript do navegador para jogar. / Enable JavaScript in your browser to play.</noscript>
+<script>
+// O idioma escolhido no site; quem nunca escolheu fica com o do navegador (igual ao idioma.js do site).
+const INGLES = (localStorage.getItem('idioma') || navigator.language).slice(0, 2) !== 'pt';
+const T = (portugues, ingles) => INGLES ? ingles : portugues;
+document.documentElement.lang = T('pt-BR', 'en');
+if (INGLES) {
+	document.querySelectorAll('[data-en]').forEach((el) => { el.textContent = el.dataset.en; });
+	document.getElementById('trilho').setAttribute('aria-label', 'Game loading');
+}
+</script>
 
 <script src="index.js?v=c430d0e8fb"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46236,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":49892,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
-const VERSOES = {"index.pck": "30a52154d1", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
+const VERSOES = {"index.pck": "465695a0df", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
 
 // Pede cada arquivo com a sua versão, para o navegador não usar um antigo.
 (() => {
@@ -142,6 +152,7 @@ const VERSOES = {"index.pck": "30a52154d1", "index.wasm": "ff9a6dd128"}; // pree
 (() => {
 	const pegar = (id) => document.getElementById(id);
 	const tela = pegar('carregando');
+	const SEM_INTERNET = T('Confira sua internet e tente novamente.', 'Check your internet and try again.');
 	let maior = 0;
 	let abriu = false;
 	let ultimoAvanco = Date.now();
@@ -151,16 +162,16 @@ const VERSOES = {"index.pck": "30a52154d1", "index.wasm": "ff9a6dd128"}; // pree
 		if (erro) console.error(erro);
 		clearInterval(vigia);
 		tela.className = 'erro';
-		pegar('titulo').textContent = 'Não foi possível abrir o jogo';
+		pegar('titulo').textContent = T('Não foi possível abrir o jogo', 'Could not open the game');
 		pegar('detalhe').textContent = texto;
 	}
 
 	// A Godot nem sempre avisa quando o download quebra: vigia se parou de avançar.
 	const vigia = setInterval(() => {
 		if (Date.now() - ultimoAvanco < 20000 || tela.className || maior === 1) return;
-		falhar('O download parou. Confira sua internet e tente novamente.');
+		falhar(T('O download parou. Confira sua internet e tente novamente.', 'The download stopped. Check your internet and try again.'));
 	}, 1000);
-	addEventListener('unhandledrejection', (e) => falhar('Confira sua internet e tente novamente.', e.reason));
+	addEventListener('unhandledrejection', (e) => falhar(SEM_INTERNET, e.reason));
 
 	const PARTE_DOWNLOAD = 0.7; // o resto da barra é o jogo ligando
 
@@ -204,8 +215,8 @@ const VERSOES = {"index.pck": "30a52154d1", "index.wasm": "ff9a6dd128"}; // pree
 		progresso(1, 1);
 		await esperar(500); // deixa a barra chegar até onde o download terminou
 		mudar('preparando');
-		pegar('titulo').textContent = 'Quase lá';
-		pegar('detalhe').textContent = 'Preparando o mundo...';
+		pegar('titulo').textContent = T('Quase lá', 'Almost there');
+		pegar('detalhe').textContent = T('Preparando o mundo...', 'Preparing the world...');
 		await esperar(150); // a animação precisa começar antes de a página ficar ocupada
 		await jogo.start();
 		abriu = true;
@@ -219,15 +230,15 @@ const VERSOES = {"index.pck": "30a52154d1", "index.wasm": "ff9a6dd128"}; // pree
 	}
 
 	if (typeof Engine === 'undefined') {
-		falhar('Um arquivo do jogo não foi baixado. Confira sua internet e tente novamente.');
+		falhar(T('Um arquivo do jogo não foi baixado. Confira sua internet e tente novamente.', 'A game file was not downloaded. Check your internet and try again.'));
 		return;
 	}
 	const falta = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
 	if (falta.length) {
-		falhar('Seu navegador não tem os recursos que o jogo precisa. Use o Chrome, Edge ou Firefox atualizado no PC.', falta.join('\n'));
+		falhar(T('Seu navegador não tem os recursos que o jogo precisa. Use o Chrome, Edge ou Firefox atualizado no PC.', 'Your browser is missing features the game needs. Use an up-to-date Chrome, Edge or Firefox on a PC.'), falta.join('\n'));
 		return;
 	}
-	abrir().catch((erro) => falhar('Confira sua internet e tente novamente.', erro));
+	abrir().catch((erro) => falhar(SEM_INTERNET, erro));
 })();
 </script>
 </body>

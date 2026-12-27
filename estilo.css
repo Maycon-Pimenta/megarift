@@ -37,7 +37,11 @@ a { color: inherit; }
 
 .portal { max-width: 70rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
 
-.topo { padding: 1.1rem 0; }
+.topo { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 0; }
+.idiomas { display: flex; gap: .25rem; }
+.idiomas button { padding: .35rem .75rem; border: 0; background: var(--painel); color: var(--texto-suave); font: inherit; font-weight: 700; cursor: pointer; }
+.idiomas button:hover { background: var(--faixa); color: var(--texto); }
+.idiomas button[aria-pressed="true"] { background: var(--texto); color: var(--noite); }
 .marca { font-size: 1.5rem; font-weight: 700; text-decoration: none; }
 .marca span { font-size: .9rem; font-weight: 400; color: var(--texto-suave); }
 
