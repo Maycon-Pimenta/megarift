@@ -21,7 +21,7 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--noite) url(fundo.svg) center / cover fixed;
+  background: var(--noite) url(fundo.svg?v=f7453502ad) center / cover fixed;
   color: var(--texto);
   font: 1rem/1.55 "Segoe UI", system-ui, sans-serif;
 }

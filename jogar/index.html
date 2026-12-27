@@ -113,16 +113,31 @@ h1 {
 	<p id="numero">0%</p>
 	<p id="detalhe" role="status">Baixando o jogo. A primeira vez demora mais.</p>
 	<div id="erro-botoes">
-		<button type="button" onclick="location.reload()">Tentar novamente</button>
+		<button type="button" onclick="sessionStorage.setItem('baixar-de-novo', '1'); location.reload()">Tentar novamente</button>
 		<a href="../">Voltar ao site</a>
 	</div>
 </div>
 <noscript>Ative o JavaScript do navegador para jogar.</noscript>
 
-<script src="index.js"></script>
+<script src="index.js?v=c430d0e8fb"></script>
 <script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":40456,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
+const VERSOES = {"index.pck": "ffd4df62d9", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
+
+// Pede cada arquivo com a sua versão, para o navegador não usar um antigo.
+(() => {
+	const buscar = window.fetch.bind(window);
+	const denovo = sessionStorage.getItem('baixar-de-novo');
+	sessionStorage.removeItem('baixar-de-novo');
+	window.fetch = (arquivo, opcoes) => {
+		const versao = VERSOES[arquivo];
+		if (!versao) return buscar(arquivo, opcoes);
+		// O .wasm é a Godot: pesado e quase nunca muda, então o guardado serve enquanto a versão for a mesma.
+		const cache = denovo ? 'reload' : arquivo.endsWith('.wasm') ? 'force-cache' : 'default';
+		return buscar(`${arquivo}?v=${versao}`, { ...opcoes, cache });
+	};
+})();
 
 (() => {
 	const pegar = (id) => document.getElementById(id);
