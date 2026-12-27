@@ -83,7 +83,7 @@ h1 { margin: 0 0 .9rem; font-size: clamp(2.1rem, 4.4vw, 3.2rem); letter-spacing:
 .jogar:focus-visible { outline-offset: -7px; }
 
 /* ---------- Painéis ---------- */
-main { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 1.25rem; }
+main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 1.25rem; }
 
 .painel { background: var(--painel); padding-bottom: 1.1rem; }
 .painel > * { margin-left: 1.1rem; margin-right: 1.1rem; }
@@ -148,6 +148,32 @@ time { order: 1; margin-bottom: .45rem; font-size: .9rem; color: var(--texto-sua
 article p { order: 2; }
 .autor b { color: var(--texto); font-weight: 600; }
 
+/* ---------- Feedback ---------- */
+#feedback :is(textarea, input) {
+  width: 100%;
+  min-width: 0;
+  padding: .6rem .7rem;
+  border: 1px solid #4a7780;
+  background: var(--noite);
+  color: var(--texto);
+  font: inherit;
+}
+#feedback textarea { display: block; resize: vertical; }
+#feedback ::placeholder { color: var(--texto-suave); opacity: 1; }
+.fb-enviar { display: flex; gap: .6rem; margin-top: .6rem; }
+#feedback button { border: 0; background: #1b7784; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+#feedback button:hover { filter: brightness(1.15); }
+#feedback button:disabled { opacity: .6; cursor: default; }
+.fb-enviar button { padding: .6rem 1.1rem; }
+.fb-aviso { min-height: 1.55em; margin-top: .5rem; font-size: .95rem; }
+.fb-item { padding: .9rem 0; border-top: 1px solid var(--linha); }
+.fb-texto { overflow-wrap: anywhere; }
+.fb-nome, .fb-vazio { font-size: .9rem; color: var(--texto-suave); overflow-wrap: anywhere; }
+.fb-votos { display: flex; gap: .5rem; margin-top: .5rem; }
+#feedback .fb-voto { min-width: 3.6rem; padding: .3rem .7rem; background: var(--faixa); font-variant-numeric: tabular-nums; }
+#feedback .fb-voto[aria-pressed="true"] { background: var(--texto); color: var(--tinta); }
+#feedback .fb-mais { width: 100%; padding: .6rem; background: var(--faixa); }
+
 /* ---------- Aviso de servidor offline ---------- */
 .janela {
   width: min(28rem, calc(100% - 2.5rem));
@@ -175,6 +201,10 @@ article p { order: 2; }
 .janela .fechar:focus-visible { outline-offset: -3px; }
 .janela .tentar:hover { filter: brightness(1.15); }
 .janela button:disabled { opacity: .6; cursor: default; }
+
+@media (max-width: 1000px) {
+  main { grid-template-columns: 1fr 1fr; }
+}
 
 @media (max-width: 800px) {
   .banner { align-items: flex-start; min-height: 30rem; padding: 1.5rem 1.25rem; }

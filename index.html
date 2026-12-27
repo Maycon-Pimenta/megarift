@@ -75,9 +75,23 @@
           <li>Contas para salvar o progresso</li>
         </ol>
       </section>
+
+      <section class="painel" id="feedback" data-endereco="https://megarift-feedback.ervidor-de-salas.workers.dev/">
+        <h2>Feedback</h2>
+        <form>
+          <textarea name="texto" rows="3" minlength="5" maxlength="300" required aria-label="Seu feedback" placeholder="O que você achou do jogo?"></textarea>
+          <div class="fb-enviar">
+            <input name="nome" maxlength="20" aria-label="Seu nome (opcional)" placeholder="Seu nome (opcional)">
+            <button type="submit">Enviar</button>
+          </div>
+        </form>
+        <p class="fb-aviso" role="status"></p>
+        <div class="fb-lista"></div>
+      </section>
     </main>
   </div>
 
   <script src="cubo.js"></script>
   <script src="servidor.js"></script>
+  <script src="feedback.js"></script>
 </body></html>
