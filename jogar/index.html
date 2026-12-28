@@ -29,6 +29,15 @@
 	};
 })();
 
+// Ctrl+W e F5 são atalhos do navegador: durante a partida ele pergunta antes de fechar.
+// Quem liga e desliga "jogando" é o jogo (scripts/main.gd).
+window.jogando = false;
+addEventListener('beforeunload', (e) => {
+	if (!window.jogando) return;
+	e.preventDefault();
+	e.returnValue = true; // navegadores mais antigos
+});
+
 // Quem abre este endereço direto passa antes pelo site, que sabe onde está o servidor.
 if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !sessionStorage.getItem('veio-do-site')) location.replace('../');
 </script>
@@ -131,9 +140,21 @@ if (INGLES) {
 
 <script src="index.js?v=c430d0e8fb"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1625872,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1643472,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
-const VERSOES = {"index.pck": "251766052a", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
+const VERSOES = {"index.pck": "01053b66ab", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
+
+// De tempos em tempos confere se o site já tem um jogo mais novo. Quem avisa o jogador é jogo/atualizacao.gd.
+window.saiuAtualizacao = false;
+window.procurarAtualizacao = async () => {
+	try {
+		const resposta = await fetch(`versao.json?x=${Date.now()}`, { cache: 'no-store' });
+		if (!resposta.ok) return;
+		const nova = await resposta.json();
+		if (Object.keys(VERSOES).some((nome) => nova[nome] && nova[nome] !== VERSOES[nome])) window.saiuAtualizacao = true;
+	} catch { /* sem internet agora: tenta na próxima vez */ }
+};
+if (Object.keys(VERSOES).length) setInterval(() => { if (!window.saiuAtualizacao) window.procurarAtualizacao(); }, 3 * 60 * 1000);
 
 // Pede cada arquivo com a sua versão, para o navegador não usar um antigo.
 (() => {
