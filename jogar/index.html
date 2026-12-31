@@ -46,11 +46,14 @@ addEventListener('beforeunload', (e) => {
 	const ler = Object.getOwnPropertyDescriptor(Document.prototype, 'pointerLockElement').get;
 	const preso = () => ler.call(document) !== null;
 	// A Godot trata mouse preso como câmera de tiro (sem seta): ela não precisa saber.
-	Object.defineProperty(document, 'pointerLockElement', { get: () => null });
+	// Já em terceira pessoa (jogo/controle.gd) é câmera de verdade: aí a Godot cuida do mouse sozinha.
+	let mirando = false;
+	window.mirar = (sim) => { mirando = sim; };
+	Object.defineProperty(document, 'pointerLockElement', { get: () => mirando ? ler.call(document) : null });
 	let querer = false, x = 0, y = 0, seta = null;
 
 	const prender = () => {
-		if (!querer || !window.jogando || preso()) return;
+		if (mirando || !querer || !window.jogando || preso()) return;
 		try { tela().requestPointerLock()?.catch?.(() => {}); } catch {}
 	};
 	window.prenderMouse = (sim) => {
@@ -68,7 +71,7 @@ addEventListener('beforeunload', (e) => {
 		// popover fica por cima até da tela cheia; reabrir põe de novo na frente
 		seta.popover = 'manual';
 		if (seta.matches(':popover-open')) seta.hidePopover();
-		if (preso()) seta.showPopover();
+		if (preso() && !mirando) seta.showPopover();
 	};
 	const mover = () => { seta.style.transform = `translate(${x}px, ${y}px)`; };
 
@@ -76,6 +79,7 @@ addEventListener('beforeunload', (e) => {
 	document.addEventListener('fullscreenchange', () => { if (preso()) mostrar(); });
 	for (const nome of ['pointermove', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'mousemove'])
 		addEventListener(nome, (e) => {
+			if (mirando && preso()) return;
 			if (!preso()) {
 				x = e.clientX;
 				y = e.clientY;
@@ -194,9 +198,9 @@ if (INGLES) {
 
 <script src="index.js?v=c430d0e8fb"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1702092,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1857096,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
-const VERSOES = {"index.pck": "e1720c0cf4", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
+const VERSOES = {"index.pck": "2626c7fc60", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
 
 // De tempos em tempos confere se o site já tem um jogo mais novo. Quem avisa o jogador é jogo/atualizacao.gd.
 window.saiuAtualizacao = false;
