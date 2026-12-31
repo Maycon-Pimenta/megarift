@@ -48,7 +48,10 @@ addEventListener('beforeunload', (e) => {
 	// A Godot trata mouse preso como câmera de tiro (sem seta): ela não precisa saber.
 	// Já em terceira pessoa (jogo/controle.gd) é câmera de verdade: aí a Godot cuida do mouse sozinha.
 	let mirando = false;
-	window.mirar = (sim) => { mirando = sim; };
+	window.mirar = (sim) => {
+		mirando = sim;
+		if (sim && seta?.matches(':popover-open')) seta.hidePopover(); // já estava preso: ninguém mais esconderia a seta
+	};
 	Object.defineProperty(document, 'pointerLockElement', { get: () => mirando ? ler.call(document) : null });
 	let querer = false, x = 0, y = 0, seta = null;
 
@@ -198,9 +201,9 @@ if (INGLES) {
 
 <script src="index.js?v=c430d0e8fb"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1856856,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1860056,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
-const VERSOES = {"index.pck": "b6100cdfba", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
+const VERSOES = {"index.pck": "b19403ae26", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
 
 // De tempos em tempos confere se o site já tem um jogo mais novo. Quem avisa o jogador é jogo/atualizacao.gd.
 window.saiuAtualizacao = false;
