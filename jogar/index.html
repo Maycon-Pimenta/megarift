@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 <title>MegaRift</title>
 <script>
-// O navegador para de desenhar abas escondidas, e isso travaria a sala quando o host troca de aba.
-// Quando o navegador demora a desenhar, este relógio à parte mantém o jogo andando.
+// The browser stops drawing hidden tabs, and that would freeze the room when the host switches tabs.
+// When the browser takes long to draw, this separate clock keeps the game running.
 (() => {
 	const desenhar = window.requestAnimationFrame.bind(window);
 	const espera = new Map();
@@ -29,8 +29,8 @@
 	};
 })();
 
-// Ctrl+W e F5 são atalhos do navegador: durante a partida ele pergunta antes de fechar.
-// Quem liga e desliga "jogando" é o jogo (scripts/main.gd).
+// Ctrl+W and F5 are browser shortcuts: during a match it asks before closing.
+// The game turns "jogando" on and off (scripts/main.gd).
 window.jogando = false;
 addEventListener('beforeunload', (e) => {
 	if (!window.jogando) return;
@@ -38,15 +38,15 @@ addEventListener('beforeunload', (e) => {
 	e.returnValue = true; // navegadores mais antigos
 });
 
-// Opção "Prender o mouse na janela" (scripts/opcoes.gd). O navegador só prende escondendo a seta e
-// contando o quanto o mouse andou: aqui a página soma isso, desenha a seta e entrega a posição ao jogo.
-// O navegador solta com Esc ou Alt+Tab; o próximo clique no jogo prende de novo.
+// The option that keeps the mouse in the window (scripts/options.gd). The browser only keeps it by hiding the cursor and
+// counting how far the mouse moved: here the page adds that up, draws the cursor and gives the position to the game.
+// The browser releases it with Esc or Alt+Tab; the next click on the game captures it again.
 (() => {
 	const tela = () => document.getElementById('canvas');
 	const ler = Object.getOwnPropertyDescriptor(Document.prototype, 'pointerLockElement').get;
 	const preso = () => ler.call(document) !== null;
-	// A Godot trata mouse preso como câmera de tiro (sem seta): ela não precisa saber.
-	// Já em terceira pessoa (jogo/controle.gd) é câmera de verdade: aí a Godot cuida do mouse sozinha.
+	// Godot treats a captured mouse as a shooter camera (no cursor): it does not need to know.
+	// In third person (game/controls.gd) it is a real camera: there Godot handles the mouse by itself.
 	let mirando = false;
 	window.mirar = (sim) => {
 		mirando = sim;
@@ -71,7 +71,7 @@ addEventListener('beforeunload', (e) => {
 			seta.innerHTML = '<svg width="16" height="24" viewBox="0 0 16 24"><path d="M1 1v18l4.3-4.1 2.9 6.8 3-1.3-2.9-6.6H14z" fill="#fff" stroke="#000" stroke-width="1.3"/></svg>';
 			document.body.append(seta);
 		}
-		// popover fica por cima até da tela cheia; reabrir põe de novo na frente
+		// a popover stays even above fullscreen; reopening it brings it to the front again
 		seta.popover = 'manual';
 		if (seta.matches(':popover-open')) seta.hidePopover();
 		if (preso() && !mirando) seta.showPopover();
@@ -98,7 +98,7 @@ addEventListener('beforeunload', (e) => {
 		}, true);
 })();
 
-// Quem abre este endereço direto passa antes pelo site, que sabe onde está o servidor.
+// Whoever opens this address directly goes through the site first, which knows where the server is.
 if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !sessionStorage.getItem('veio-do-site')) location.replace('../');
 </script>
 <style>
@@ -189,7 +189,7 @@ h1 {
 </div>
 <noscript>Ative o JavaScript do navegador para jogar. / Enable JavaScript in your browser to play.</noscript>
 <script>
-// O idioma escolhido no site; quem nunca escolheu fica com o do navegador (igual ao idioma.js do site).
+// The language chosen on the site; whoever never chose gets the browser one (same as the site idioma.js).
 const INGLES = (localStorage.getItem('idioma') || navigator.language).slice(0, 2) !== 'pt';
 const T = (portugues, ingles) => INGLES ? ingles : portugues;
 document.documentElement.lang = T('pt-BR', 'en');
@@ -201,11 +201,11 @@ if (INGLES) {
 
 <script src="index.js?v=c430d0e8fb"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1856752,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3136412,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
-const VERSOES = {"index.pck": "42cdd1a0a3", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
+const VERSOES = {"index.pck": "f6a6241bbb", "index.wasm": "ff9a6dd128"}; // preenchido ao publicar (Editor do site/versoes.py)
 
-// De tempos em tempos confere se o site já tem um jogo mais novo. Quem avisa o jogador é jogo/atualizacao.gd.
+// From time to time checks whether the site has a newer game. game/update.gd tells the player.
 window.saiuAtualizacao = false;
 window.procurarAtualizacao = async () => {
 	try {
@@ -217,7 +217,7 @@ window.procurarAtualizacao = async () => {
 };
 if (Object.keys(VERSOES).length) setInterval(() => { if (!window.saiuAtualizacao) window.procurarAtualizacao(); }, 60 * 1000);
 
-// Pede cada arquivo com a sua versão, para o navegador não usar um antigo.
+// Requests each file with its version, so the browser does not use an old one.
 (() => {
 	const buscar = window.fetch.bind(window);
 	const denovo = sessionStorage.getItem('baixar-de-novo');
@@ -225,7 +225,7 @@ if (Object.keys(VERSOES).length) setInterval(() => { if (!window.saiuAtualizacao
 	window.fetch = (arquivo, opcoes) => {
 		const versao = VERSOES[arquivo];
 		if (!versao) return buscar(arquivo, opcoes);
-		// O .wasm é a Godot: pesado e quase nunca muda, então o guardado serve enquanto a versão for a mesma.
+		// The .wasm is Godot itself: heavy and almost never changes, so the stored one works while the version is the same.
 		const cache = denovo ? 'reload' : arquivo.endsWith('.wasm') ? 'force-cache' : 'default';
 		return buscar(`${arquivo}?v=${versao}`, { ...opcoes, cache });
 	};
@@ -248,7 +248,7 @@ if (Object.keys(VERSOES).length) setInterval(() => { if (!window.saiuAtualizacao
 		pegar('detalhe').textContent = texto;
 	}
 
-	// A Godot nem sempre avisa quando o download quebra: vigia se parou de avançar.
+	// Godot does not always tell when the download breaks: watches whether it stopped advancing.
 	const vigia = setInterval(() => {
 		if (Date.now() - ultimoAvanco < 20000 || tela.className || maior === 1) return;
 		falhar(T('O download parou. Confira sua internet e tente novamente.', 'The download stopped. Check your internet and try again.'));
@@ -274,7 +274,7 @@ if (Object.keys(VERSOES).length) setInterval(() => { if (!window.saiuAtualizacao
 		tela.className = estado;
 	}
 
-	// Só mostra o jogo quando ele estiver andando liso (ou depois de 3 segundos).
+	// Only shows the game when it is running smoothly (or after 3 seconds).
 	function ficarLiso() {
 		return new Promise((pronto) => {
 			const limite = performance.now() + 3000;
